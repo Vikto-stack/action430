@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Практическое задание: РСВ Раздел 1</title>
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #4caf50;
+            --error: #f44336;
+            --warning: #ff9800;
+            --bg-light: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+
+        .header {
+            background: white;
+            padding: 30px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        .header h1 {
+            color: var(--secondary);
+            font-size: 28px;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .timer-box {
+            background: var(--bg-light);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 2px solid var(--primary);
+            text-align: center;
+            min-width: 120px;
+        }
+
+        .timer-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .timer-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--secondary);
+            font-family: monospace;
+        }
+
+        .timer-value.urgent {
+            color: var(--error);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .task-block {
+            background: var(--bg-light);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .employees-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .employees-table th {
+            background: var(--secondary);
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .employees-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .form-container {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 30px;
+            position: relative;
+        }
+
+        .form-container.locked {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        .form-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-bottom: 1px solid #eee;
+        }
+
+        .row-code {
+            width: 50px;
+            font-weight: 800;
+            color: var(--primary);
+            font-size: 18px;
+        }
+
+        .row-desc {
+            flex: 1;
+            padding-right: 20px;
+        }
+
+        .row-desc h4 {
+            margin: 0 0 5px 0;
+            color: #333;
+        }
+
+        .row-desc span {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .input-wrapper {
+            width: 220px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        input.correct {
+            border-color: var(--success);
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        input.incorrect {
+            border-color: var(--error);
+            background-color: #ffebee;
+            color: #c62828;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+
+        .result-box.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 2px solid var(--success);
+            display: block;
+        }
+
+        .result-box.error {
+            background: #ffebee;
+            color: #c62828;
+            border: 2px solid var(--error);
+            display: block;
+        }
+
+        .solution-details {
+            margin-top: 30px;
+            background: #fff;
+            border: 2px dashed var(--primary);
+            border-radius: 12px;
+            padding: 25px;
+            display: none;
+        }
+
+        .solution-title {
+            color: var(--secondary);
+            font-size: 20px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .calc-step {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .calc-step:last-child {
+            border-bottom: none;
+        }
+
+        .step-header {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .step-formula {
+            font-family: monospace;
+            background: #f0f0f0;
+            padding: 5px 10px;
+            border-radius: 4px;
+            display: inline-block;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>📊 Расчет по страховым взносам</h1>
+        <div class="timer-box">
+            <div class="timer-label">Осталось времени</div>
+            <div class="timer-value" id="timer">08:00</div>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="task-block">
+            <h2 style="color: var(--secondary); margin-bottom: 15px;">📋 Условие задачи</h2>
+            <p>ООО "Прогресс" применяет общие тарифы взносов (30%). В течение 9 месяцев 2026 года были выплаты следующим сотрудникам:</p>
+            
+            <table class="employees-table">
+                <thead>
+                    <tr>
+                        <th>Сотрудник</th>
+                        <th>Должность</th>
+                        <th>Зарплата (руб./мес)</th>
+                        <th>Период работы в 2026 г.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Иванов А.П.</strong></td>
+                        <td>Главный бухгалтер</td>
+                        <td>85 000</td>
+                        <td>Январь – Сентябрь (9 мес.)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Петрова М.С.</strong></td>
+                        <td>Менеджер</td>
+                        <td>62 000</td>
+                        <td>Январь – Сентябрь (9 мес.)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Сидоров К.В.</strong></td>
+                        <td>Программист</td>
+                        <td>95 000</td>
+                        <td>Июль – Сентябрь (3 мес.)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="form-container" id="formContainer">
+            <h2 style="color: var(--secondary); margin-bottom: 25px;">✏️ Заполните поля Раздела 1</h2>
+
+            <div class="form-row">
+                <div class="row-code">001</div>
+                <div class="row-desc">
+                    <h4>Тип плательщика</h4>
+                    <span>(1 - выплаты были, 2 - выплат не было)</span>
+                </div>
+                <div class="input-wrapper">
+                    <input type="text" id="f001" placeholder="Код" maxlength="1">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="row-code">020</div>
+                <div class="row-desc">
+                    <h4>КБК</h4>
+                    <span>(Код бюджетной классификации)</span>
+                </div>
+                <div class="input-wrapper">
+                    <input type="text" id="f020" placeholder="Введите КБК" maxlength="20">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="row-code">030</div>
+                <div class="row-desc">
+                    <h4>Сумма взносов за 9 месяцев</h4>
+                    <span>(Общая сумма к уплате)</span>
+                </div>
+                <div class="input-wrapper">
+                    <input type="number" id="f030" placeholder="0.00" step="0.01">
+                </div>
+            </div>
+
+            <div style="padding: 0 15px 10px 65px; color: var(--primary); font-weight: 600; font-size: 14px;">
+                в том числе за последние три месяца:
+            </div>
+
+            <div class="form-row">
+                <div class="row-code">031</div>
+                <div class="row-desc">
+                    <h4>За первый месяц (Июль)</h4>
+                </div>
+                <div class="input-wrapper">
+                    <input type="number" id="f031" placeholder="0.00" step="0.01">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="row-code">032</div>
+                <div class="row-desc">
+                    <h4>За второй месяц (Август)</h4>
+                </div>
+                <div class="input-wrapper">
+                    <input type="number" id="f032" placeholder="0.00" step="0.01">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="row-code">033</div>
+                <div class="row-desc">
+                    <h4>За третий месяц (Сентябрь)</h4>
+                </div>
+                <div class="input-wrapper">
+                    <input type="number" id="f033" placeholder="0.00" step="0.01">
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="checkSolution()">✓ Проверить решение</button>
+                <button class="btn btn-secondary" onclick="resetForm()">↺ Сбросить</button>
+            </div>
+
+            <div id="result" class="result-box"></div>
+        </div>
+
+        <!-- Блок с подробным решением -->
+        <div id="solutionBlock" class="solution-details">
+            <div class="solution-title">💡 Подробное решение задачи</div>
+            
+            <div class="calc-step">
+                <div class="step-header">1. Расчет базы за 9 месяцев (для строки 030):</div>
+                <ul>
+                    <li>Иванов: 85 000 × 9 = 765 000 руб.</li>
+                    <li>Петрова: 62 000 × 9 = 558 000 руб.</li>
+                    <li>Сидоров: 95 000 × 3 = 285 000 руб.</li>
+                </ul>
+                <div><strong>Итого база:</strong> 1 608 000 руб.</div>
+                <div class="step-formula">1 608 000 × 30% = 482 400,00 руб.</div>
+            </div>
+
+            <div class="calc-step">
+                <div class="step-header">2. Расчет за последние 3 месяца (Июль, Август, Сентябрь):</div>
+                <p>В эти месяцы работали все трое сотрудников.</p>
+                <div class="step-formula">(85 000 + 62 000 + 95 000) × 30% = 72 600,00 руб. в месяц</div>
+                <p>Эта сумма одинакова для строк 031, 032 и 033.</p>
+            </div>
+
+            <div class="calc-step">
+                <div class="step-header">3. Остальные поля:</div>
+                <ul>
+                    <li><strong>Строка 001:</strong> Код "1", так как выплаты в последние 3 месяца были.</li>
+                    <li><strong>Строка 020:</strong> Стандартный КБК для основных взносов — 18210202010061010160.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const answers = {
+        'f001': '1',
+        'f020': '18210202010061010160',
+        'f030': 482400.00, 
+        'f031': 72600.00,  
+        'f032': 72600.00,
+        'f033': 72600.00
+    };
+
+    let timeLeft = 8 * 60;
+    let timerId = null;
+    const timerDisplay = document.getElementById('timer');
+    const formContainer = document.getElementById('formContainer');
+
+    function startTimer() {
+        timerId = setInterval(() => {
+            timeLeft--;
+            updateTimerDisplay();
+            if (timeLeft <= 0) {
+                clearInterval(timerId);
+                finishTaskByTime();
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        if (timeLeft < 60) timerDisplay.classList.add('urgent');
+    }
+
+    function finishTaskByTime() {
+        formContainer.classList.add('locked');
+        const resultDiv = document.getElementById('result');
+        resultDiv.className = 'result-box error';
+        resultDiv.innerHTML = `⏰ Время вышло!`;
+        document.getElementById('solutionBlock').style.display = 'block';
+    }
+
+    function checkSolution() {
+        if (timeLeft <= 0) return;
+
+        let correctCount = 0;
+        let totalFields = Object.keys(answers).length;
+        let allCorrect = true;
+
+        for (let id in answers) {
+            const input = document.getElementById(id);
+            const userVal = input.value.trim();
+            const correctVal = answers[id];
+            
+            input.classList.remove('correct', 'incorrect');
+
+            let isMatch = false;
+            if (typeof correctVal === 'number') {
+                isMatch = Math.abs(parseFloat(userVal) - correctVal) < 0.01;
+            } else {
+                isMatch = userVal === correctVal;
+            }
+
+            if (isMatch) {
+                input.classList.add('correct');
+                correctCount++;
+            } else {
+                input.classList.add('incorrect');
+                allCorrect = false;
+            }
+        }
+
+        const resultDiv = document.getElementById('result');
+        if (allCorrect) {
+            clearInterval(timerId);
+            resultDiv.className = 'result-box success';
+            resultDiv.innerHTML = `🎉 Верно! Вы справились за ${formatTimeUsed()}.`;
+            document.getElementById('solutionBlock').style.display = 'block';
+        } else {
+            resultDiv.className = 'result-box error';
+            resultDiv.innerHTML = `❌ Есть ошибки (${correctCount}/${totalFields}). Попробуйте еще раз.`;
+            document.getElementById('solutionBlock').style.display = 'block';
+        }
+    }
+
+    function formatTimeUsed() {
+        const used = (8 * 60) - timeLeft;
+        const m = Math.floor(used / 60);
+        const s = used % 60;
+        return `${m} мин ${s} сек`;
+    }
+
+    function resetForm() {
+        const ids = ['f001', 'f020', 'f030', 'f031', 'f032', 'f033'];
+        ids.forEach(id => {
+            const input = document.getElementById(id);
+            input.value = '';
+            input.classList.remove('correct', 'incorrect');
+            input.disabled = false;
+        });
+
+        clearInterval(timerId);
+        timeLeft = 8 * 60;
+        updateTimerDisplay();
+        timerDisplay.classList.remove('urgent');
+        formContainer.classList.remove('locked');
+        
+        const checkBtn = document.querySelector('.btn-primary');
+        checkBtn.disabled = false;
+        checkBtn.style.opacity = '1';
+
+        document.getElementById('result').className = 'result-box';
+        document.getElementById('result').style.display = 'none';
+        document.getElementById('solutionBlock').style.display = 'none';
+        
+        startTimer();
+    }
+
+    startTimer();
+</script>
+
+</body>
+</html>
